@@ -22,6 +22,7 @@ Ces règles s'appliquent à tous les repos sauf mention contraire.
 ## Serveur
 
 - **Lecture seule** par `ninsh "<cmd>"` ; `sudo` y demande un mot de passe, il se lance par Vincent. Aucun secret en sortie (`.env`, `docker inspect` Env, config Alloy, `account.conf` d'acme) : comparer par hash, ne sortir que les noms de clés
+- **Aucune écriture en prod, même jetable** (base de test, restauration d'essai, fichier temporaire) : CPU, disque et I/O sont partagés avec l'antenne. Les tests se font hors du serveur, sur une copie (nina.fm-backup#18)
 - **Pas de `docker run` d'une image absente** pour un test : l'image reste sur le serveur. Tester depuis un conteneur existant (`docker exec … getent hosts`, `wget`)
 - **`userland-proxy: false`** (nina.fm-backup#14) : un port publié sur `127.0.0.1` passe par le NAT, plus aucun `docker-proxy`, et rien n'écoute sur `::1`. nginx joint les services par `127.0.0.1`, jamais `localhost`, qu'il essaie d'abord en `::1` (nina.fm-webserver#1)
 - **nginx ne résout ses upstreams qu'au démarrage** : un service recréé change d'IP, nginx lui répond 502 jusqu'à son propre redémarrage. Sans `down` au déploiement, le lier par `depends_on: { <svc>: { condition: service_started, restart: true } }` ; `depends_on` n'entre pas dans le hash compose, donc ce changement seul ne recrée rien. Coupure d'antenne de 2 min 19 s le 02/12/2026 : api et legacy recréés, `libretime-nginx` non (nina.fm-broadcast#9)
